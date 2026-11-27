@@ -1,0 +1,42 @@
+name: Train and upload IMDB neural network
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imdb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  train-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install pinned CPU dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Prepare pinned and balanced IMDB data
+        run: python prepare_data.py
+      - name: Train, evaluate and verify reloaded inference
+        run: python train.py
+      - name: Preserve trained model and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: imdb-model-${{ github.sha }}
+          path: model/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload model automatically to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO_ID: ${{ vars.HF_REPO_ID }}
+        run: python upload_model.py
