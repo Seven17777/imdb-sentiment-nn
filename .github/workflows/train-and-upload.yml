@@ -24,7 +24,7 @@ jobs:
           cache: pip
       - name: Install pinned CPU dependencies
         run: python -m pip install -r requirements.txt
-      - name: Prepare pinned and balanced IMDB data
+      - name: Prepare the pinned course IMDb CSV
         run: python prepare_data.py
       - name: Train, evaluate and verify reloaded inference
         run: python train.py

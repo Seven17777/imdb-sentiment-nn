@@ -16,6 +16,8 @@ def main():
     root = Path("model")
     metrics = json.loads((root/"metrics.json").read_text())
     config = json.loads((root/"config.json").read_text())
+    provenance = json.loads((root/"data_provenance.json").read_text())
+    split = metrics["split_sizes"]
     card = f"""---
 license: mit
 language: en
@@ -24,26 +26,22 @@ tags:
 - pytorch
 - tf-idf
 - github-actions
-datasets:
-- stanfordnlp/imdb
-model-index:
-- name: IMDB TF-IDF Neural Network
-  results: []
 ---
 # IMDB sentiment neural network
 
 Author: **Yao Qiqi (26723820)**.
 
 TF-IDF (up to 6,000 unigram/bigram features) and a 64-unit feedforward neural
-network trained on a deduplicated, balanced 10,000-review subset of Stanford IMDB.
-The stratified split is 7,000 training / 1,500 validation / 1,500 test reviews.
+network trained using the course's `imdb_top_500.csv`. After deduplication the
+stratified split contains {split['train']} training, {split['validation']} validation
+and {split['test']} test reviews. The only input feature source is review text.
 Vocabulary and IDF see training data only. Validation loss chooses the checkpoint.
 
 ## Held-out results from this CI run
 
 - Test accuracy: **{metrics['test_accuracy']:.4f}**
 - Positive-class F1: **{metrics['test_f1_positive']:.4f}**
-- Majority-class baseline accuracy: 0.5000
+- Majority-class baseline accuracy: {metrics['majority_baseline_accuracy']:.4f}
 - Best epoch: {metrics['best_epoch']}
 
 These are in-domain movie-review results, not evidence of reliability on news,
@@ -61,8 +59,7 @@ The classifier is a custom PyTorch MLP, not a Transformers pipeline.
 
 ## Data and provenance
 
-Original dataset: https://huggingface.co/datasets/stanfordnlp/imdb
-and https://ai.stanford.edu/~amaas/data/sentiment/ .
+Course dataset: [`session-400/datasets/imdb_top_500.csv`]({provenance['source_url']}).
 Dataset terms are separate from this project's code; this is an academic exercise.
 No review text is redistributed in this model repository.
 `data_provenance.json`, `splits.json`, `config.json` and `checksums.json` record

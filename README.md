@@ -9,8 +9,10 @@ to Hugging Face. No manual model upload is needed.
 
 ## Pipeline
 
-1. Reconstruct `imdb_balanced_10k.csv` from a pinned Stanford IMDB revision.
-2. Remove exact duplicate reviews, then stratify into 70% train / 15% validation / 15% test.
+1. Download the course's `session-400/datasets/imdb_top_500.csv` at a fixed revision
+   and verify its SHA-256 before training.
+2. Remove exact duplicate reviews, then stratify into approximately 70% train /
+   15% validation / 15% test. Use review text as input and leave ratings out.
 3. Fit TF-IDF (6,000 unigrams/bigrams) on training documents only.
 4. Train a 64-unit ReLU MLP with dropout and AdamW on CPU. Validation loss selects
    the checkpoint; evaluate the test set once after selection.
@@ -49,8 +51,8 @@ pipeline. Submitted model updates are trained and uploaded through Actions.
 
 - Binary negative/positive labels; no neutral class or calibrated confidence.
 - Bag-of-ngrams loses word order and struggles with negation, sarcasm and mixed opinions.
-- The held-out subset is from IMDB's original training split. It is not the official
-  25,000-review IMDB test benchmark, and exact dedup does not eliminate near duplicates.
+- The held-out subset comes from the course CSV and is small. Exact deduplication
+  does not eliminate near duplicates. The metric applies to this particular split.
 - This is an academic model; dataset terms and citation are in `data/README.md`.
 - The TF-IDF pickle must only be loaded from a trusted source.
 
