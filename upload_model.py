@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 from huggingface_hub import HfApi
+from huggingface_hub.errors import RepositoryNotFoundError
 
 
 def main():
@@ -16,6 +17,7 @@ def main():
     metrics = json.loads((root/"metrics.json").read_text())
     config = json.loads((root/"config.json").read_text())
     card = f"""---
+license: mit
 language: en
 tags:
 - sentiment-analysis
@@ -77,7 +79,10 @@ All model updates are produced and uploaded automatically by GitHub Actions.
     identity = api.whoami()["name"]
     if repo_id.split("/")[0] != identity:
         raise RuntimeError("HF_REPO_ID must be in the authenticated student's personal account")
-    api.create_repo(repo_id, repo_type="model", exist_ok=True, private=False)
+    try:
+        api.repo_info(repo_id, repo_type="model")
+    except RepositoryNotFoundError:
+        api.create_repo(repo_id, repo_type="model", exist_ok=True, private=False)
     result = api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=root,
                                commit_message=f"CI model from {config['source_commit'][:12]}",
                                ignore_patterns=[".gitkeep", "__pycache__/**"])

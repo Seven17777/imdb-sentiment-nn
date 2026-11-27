@@ -112,7 +112,7 @@ def main():
     for filename, obj in [("config.json", config), ("metrics.json", metrics), ("splits.json", splits)]:
         (output/filename).write_text(json.dumps(obj, indent=2)+"\n", encoding="utf8")
     shutil.copy("data/provenance.json", output/"data_provenance.json")
-    for filename in ["network.py", "preprocessing.py", "predict.py", "requirements.txt"]:
+    for filename in ["network.py", "preprocessing.py", "predict.py", "requirements.txt", "LICENSE"]:
         shutil.copy(filename, output/filename)
     from predict import Predictor
     predictor = Predictor(output)
